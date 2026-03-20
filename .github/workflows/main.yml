@@ -1,0 +1,30 @@
+name: Record M3U
+
+on:
+  schedule:
+    - cron: '0 3 20 3 *'
+  workflow_dispatch:
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: sudo apt update && sudo apt install -y ffmpeg
+
+      - name: Record
+        run: |
+          ffmpeg -y -i "https://live.fptplay53.net/live/media/VTV_can_tho/live_hls_avc/index.m3u8" \
+          -t 300 \
+          -c copy \
+          -bsf:a aac_adtstoasc \
+          video.mp4
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: video.mp4
